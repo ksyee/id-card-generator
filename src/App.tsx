@@ -169,7 +169,7 @@ const App: React.FC = () => {
   return (
     <div
       className="min-h-screen bg-gray-50 text-gray-900 font-sans min-w-[520px]"
-      style={{ scrollbarGutter: "stable" }}
+      style={{ scrollbarGutter: "stable both-edges" }}
     >
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
@@ -287,6 +287,10 @@ const App: React.FC = () => {
 
       {/* Print Styles */}
       <style>{`
+        :root {
+          scrollbar-gutter: stable both-edges;
+        }
+
         @media print {
           /* General print resets */
           body * {
