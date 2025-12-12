@@ -134,26 +134,15 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
         const data = XLSX.utils.sheet_to_json(ws) as any[];
 
         // Map excel data to IdCardData structure
-        const mappedData: IdCardData[] = data.map((row) => {
-          const photoUrl =
-            row['사진URL'] ||
-            row['사진'] ||
-            row['Photo'] ||
-            row['PhotoURL'] ||
-            row['Image'] ||
-            row['ImageURL'] ||
-            null;
-
-          return {
-            name: row['성명'] || row['Name'] || '',
-            department: row['소속'] || row['Department'] || '',
-            employeeId: row['사원번호'] || row['ID'] || '',
-            dob: row['생년월일'] || row['DOB'] || '',
-            contact: row['연락처'] || row['Contact'] || '',
-            photoUrl: photoUrl || null, // 지원 컬럼에 이미지 URL이 있으면 사용
-            layout: selectedLayout
-          };
-        }).filter(item => item.name); // Filter empty rows
+        const mappedData: IdCardData[] = data.map((row) => ({
+          name: row['성명'] || row['Name'] || '',
+          department: row['소속'] || row['Department'] || '',
+          employeeId: row['사원번호'] || row['ID'] || '',
+          dob: row['생년월일'] || row['DOB'] || '',
+          contact: row['연락처'] || row['Contact'] || '',
+          photoUrl: null, // 사진은 ZIP 업로드로만 처리
+          layout: selectedLayout
+        })).filter(item => item.name); // Filter empty rows
 
         if (mappedData.length === 0) {
           toast.error("유효한 데이터가 없습니다.");
@@ -202,14 +191,14 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
               onClick={() => handleLayoutChange('landscape')}
             >
               <RadioGroupItem value="landscape" id="landscape" />
-              <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 (Landscape)</Label>
+              <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 카드</Label>
             </div>
             <div
               className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
               onClick={() => handleLayoutChange('portrait')}
             >
               <RadioGroupItem value="portrait" id="portrait" />
-              <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 (Portrait)</Label>
+              <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 카드</Label>
             </div>
           </RadioGroup>
           </div>
@@ -250,18 +239,24 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
           <Alert variant="default" className="bg-blue-50 border-blue-200">
             <AlertCircle className="h-4 w-4 text-blue-600" />
             <AlertTitle className="text-blue-800">안내사항</AlertTitle>
-            <AlertDescription className="text-blue-700">
-              엑셀 업로드 시 <strong>성명, 소속, 사원번호, 생년월일, 연락처</strong> 컬럼이 필요합니다. 
-              사진을 사용하려면 <strong>사진URL</strong> (또는 PhotoURL/ImageURL) 컬럼에 외부 이미지 주소를 넣어주세요.
+            <AlertDescription className="text-blue-700 space-y-2">
+              <p>
+                엑셀 업로드 시 <strong>성명, 소속, 사원번호, 생년월일, 연락처</strong> 컬럼이 필요합니다.
+              </p>
+              <p>
+                사진은 엑셀에서 제외하고, 엑셀 업로드 후 <strong>사원번호와 동일한 파일명</strong>을 가진 이미지들로 ZIP을 만들어 업로드하세요
+                (지원 확장자: jpg, jpeg, png, webp).
+              </p>
             </AlertDescription>
           </Alert>
 
           <div className="pt-4 border-t space-y-3">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between space-x-4">
               <div className="space-y-1">
                 <Label>사진 ZIP 업로드 (사원번호=파일명)</Label>
                 <p className="text-sm text-muted-foreground">
-                  먼저 엑셀을 불러온 뒤, 사원번호와 동일한 파일명을 가진 이미지(zip)를 올려주세요.
+                  엑셀 업로드를 먼저 완료한 뒤, 사원번호를 파일명으로 한 이미지들을 ZIP으로 압축하여 업로드하세요.
+                  (예: 2024001.jpg, 2024002.png).
                 </p>
               </div>
               <div className="flex gap-2">
