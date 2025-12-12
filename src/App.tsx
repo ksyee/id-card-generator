@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import { toast } from "sonner";
 import {
-  Printer,
   Download,
   CreditCard,
   Users,
@@ -24,6 +23,7 @@ import {
   DialogTitle,
 } from "./components/ui/dialog";
 import html2canvas from "html2canvas-pro";
+import { jsPDF } from "jspdf";
 import { IdCardData } from "./types/id-card";
 import { IdCardPreview } from "./components/IdCardPreview";
 import { IdCardForm } from "./components/IdCardForm";
@@ -73,20 +73,6 @@ const App: React.FC = () => {
     setIsPreviewOpen(true);
   };
 
-  const handlePrint = async () => {
-    if (window.electronAPI) {
-      try {
-        await window.electronAPI.print();
-        toast.success('인쇄가 시작되었습니다.');
-      } catch (error) {
-        console.error('Print failed:', error);
-        toast.error('인쇄 중 오류가 발생했습니다.');
-      }
-    } else {
-      window.print();
-    }
-  };
-
   const handleDownloadJpg = async () => {
     const element = document.getElementById("card-container");
     if (!element) {
@@ -125,6 +111,54 @@ const App: React.FC = () => {
     }
   };
 
+  const handleDownloadPdf = async () => {
+    const element = document.getElementById("card-container");
+    if (!element) {
+      toast.error("카드 이미지를 찾을 수 없습니다.");
+      return;
+    }
+
+    try {
+      const canvas = await html2canvas(element, {
+        scale: 2,
+        useCORS: true,
+        backgroundColor: "#ffffff",
+        logging: false,
+      });
+
+      const imgData = canvas.toDataURL("image/png");
+      const pdf = new jsPDF({
+        orientation: canvas.width >= canvas.height ? "landscape" : "portrait",
+        unit: "px",
+        format: [canvas.width, canvas.height],
+      });
+
+      pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
+
+      const pdfFileName = `id-card-${formData.name || "preview"}.pdf`;
+
+      if (window.electronAPI?.savePdf) {
+        const pdfData = pdf.output("datauristring");
+        const savedPath = await window.electronAPI.savePdf(pdfData, pdfFileName);
+        if (savedPath) {
+          toast.success("PDF가 저장되었습니다.");
+        }
+      } else {
+        const pdfBlob = pdf.output("blob");
+        const url = URL.createObjectURL(pdfBlob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = pdfFileName;
+        link.click();
+        URL.revokeObjectURL(url);
+        toast.success("PDF가 저장되었습니다.");
+      }
+    } catch (error) {
+      console.error("PDF 저장 실패:", error);
+      toast.error("PDF 저장 중 오류가 발생했습니다.");
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 text-gray-900 font-sans min-w-[520px]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -141,7 +175,7 @@ const App: React.FC = () => {
                 ID Card Generator
               </h1>
               <p className="text-gray-500 text-sm">
-                사원증 제작 시스템
+                작업자 ID 카드 제작 시스템
               </p>
             </div>
           </div>
@@ -231,9 +265,9 @@ const App: React.FC = () => {
               <ImageIcon className="w-4 h-4 mr-2" />
               JPG로 저장
             </Button>
-            <Button onClick={handlePrint}>
-              <Printer className="w-4 h-4 mr-2" />
-              인쇄 / PDF 저장
+            <Button onClick={handleDownloadPdf}>
+              <Download className="w-4 h-4 mr-2" />
+              PDF로 저장
             </Button>
           </div>
         </DialogContent>

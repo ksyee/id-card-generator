@@ -106,7 +106,7 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
   return (
     <div className="space-y-6">
       <Card>
-        <CardHeader className="items-center text-center">
+        <CardHeader>
           <CardTitle>엑셀 파일 업로드</CardTitle>
           <CardDescription>
             지정된 양식의 엑셀 파일을 업로드하여 ID 카드를 일괄 생성합니다.
@@ -115,26 +115,26 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
         <CardContent className="space-y-4">
           <div className="space-y-3 pb-4 border-b">
             <Label>일괄 적용할 디자인 타입</Label>
-            <RadioGroup 
-              value={selectedLayout} 
-              onValueChange={(val) => handleLayoutChange(val as CardLayout)}
-              className="flex gap-4"
+          <RadioGroup 
+            value={selectedLayout} 
+            onValueChange={(val) => handleLayoutChange(val as CardLayout)}
+            className="flex gap-4"
+          >
+            <div
+              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
+              onClick={() => handleLayoutChange('landscape')}
             >
-              <div
-                className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full sm:w-auto"
-                onClick={() => handleLayoutChange("landscape")}
-              >
-                <RadioGroupItem value="landscape" id="bulk-landscape" />
-                <Label htmlFor="bulk-landscape" className="cursor-pointer font-normal">가로형 (Landscape)</Label>
-              </div>
-              <div
-                className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full sm:w-auto"
-                onClick={() => handleLayoutChange("portrait")}
-              >
-                <RadioGroupItem value="portrait" id="bulk-portrait" />
-                <Label htmlFor="bulk-portrait" className="cursor-pointer font-normal">세로형 (Portrait)</Label>
-              </div>
-            </RadioGroup>
+              <RadioGroupItem value="landscape" id="landscape" />
+              <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 (Landscape)</Label>
+            </div>
+            <div
+              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
+              onClick={() => handleLayoutChange('portrait')}
+            >
+              <RadioGroupItem value="portrait" id="portrait" />
+              <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 (Portrait)</Label>
+            </div>
+          </RadioGroup>
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center pt-2">

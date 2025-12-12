@@ -7,6 +7,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   printToPDF: (options: any) => ipcRenderer.invoke('print-to-pdf', options),
   saveImage: (dataUrl: string, fileName: string) =>
     ipcRenderer.invoke('save-image', dataUrl, fileName),
+  saveImagesBatch: (items: { dataUrl: string; fileName: string }[]) =>
+    ipcRenderer.invoke('save-images-batch', items),
   openExcelFile: () => ipcRenderer.invoke('open-excel-file'),
   saveExcel: (data: Uint8Array, fileName: string) =>
     ipcRenderer.invoke('save-excel', data, fileName),

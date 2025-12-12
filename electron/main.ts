@@ -81,6 +81,27 @@ ipcMain.handle('save-image', async (event, dataUrl, fileName) => {
   return filePath;
 });
 
+// 이미지 일괄 저장 핸들러
+ipcMain.handle('save-images-batch', async (event, items: { dataUrl: string; fileName: string }[]) => {
+  const { filePaths } = await dialog.showOpenDialog({
+    properties: ['openDirectory', 'createDirectory'],
+    message: 'JPG를 저장할 폴더를 선택하세요.',
+  });
+
+  const targetDir = filePaths?.[0];
+  if (!targetDir) return null;
+
+  for (const item of items) {
+    const sanitized = item.fileName.replace(/[\\/:*?"<>|]/g, '_');
+    const targetPath = path.join(targetDir, sanitized);
+    const base64Data = item.dataUrl.replace(/^data:image\/\w+;base64,/, '');
+    const buffer = Buffer.from(base64Data, 'base64');
+    await fs.writeFile(targetPath, buffer);
+  }
+
+  return targetDir;
+});
+
 // Excel 파일 열기
 ipcMain.handle('open-excel-file', async () => {
   const { filePaths } = await dialog.showOpenDialog({

@@ -47,6 +47,8 @@
         "recharts": "^2.15.2",
         "sonner": "^2.0.3",
         "tailwind-merge": "*",
+        "qrcode.react": "^3.1.0",
+        "jspdf": "^2.5.1",
         "vaul": "^1.1.2",
         "xlsx": "*"
     },

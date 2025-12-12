@@ -1,7 +1,8 @@
 import React from "react";
-import { User, QrCode } from "lucide-react";
-import logoLandscape from "figma:asset/25c2991e8fa93b3f186d21c2cc4dd073b25f3b55.png";
-import logoPortrait from "figma:asset/aeebdbc01e5e7c228061d6c6b176e0ac85212887.png";
+import { User } from "lucide-react";
+import { QRCodeSVG } from "qrcode.react";
+import logoLandscape from "../assets/25c2991e8fa93b3f186d21c2cc4dd073b25f3b55.png";
+import logoPortrait from "../assets/aeebdbc01e5e7c228061d6c6b176e0ac85212887.png";
 import { IdCardData } from "../types/id-card";
 
 interface IdCardPreviewProps {
@@ -21,17 +22,17 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
         {/* Portrait Card Container */}
         <div
           id={containerId}
-          className="relative w-[320px] h-[500px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col items-center pt-10 pb-8 px-6 print:shadow-none print:border"
+          className="relative w-[320px] h-[500px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col items-center pt-9 pb-8 px-6 print:shadow-none print:border"
         >
           
           {/* Logo - Adjusted size and margin */}
-          <div className="mb-6 w-28">
+          <div className="mb-6 w-20">
             <img src={logoPortrait} alt="Logo" className="w-full h-auto object-contain" />
           </div>
 
           {/* Photo Circle - Adjusted size */}
           <div className="relative mb-6">
-            <div className="w-32 h-32 rounded-full border-2 border-red-600 overflow-hidden bg-white flex items-center justify-center shadow-sm">
+            <div className="w-30 h-30 rounded-full border-2 border-red-600 overflow-hidden bg-white flex items-center justify-center shadow-sm">
               {data.photoUrl ? (
                 <img 
                   src={data.photoUrl} 
@@ -55,7 +56,7 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
             )}
 
             {/* Info Block - Left aligned with adjusted gap */}
-            <div className="w-full pl-5 flex flex-col gap-2 text-sm font-semibold text-gray-700">
+            <div className="w-full pl-10 flex flex-col gap-2 text-sm font-semibold text-gray-700">
               <div className="flex gap-3">
                 <span className="w-16 text-left text-gray-400 font-medium shrink-0">사원번호</span>
                 <span className="tracking-wide">{data.employeeId || '2024001'}</span>
@@ -74,7 +75,12 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
           {/* QR Code - Adjusted position */}
           <div className="mt-4">
              <div className="border border-gray-200 p-1 bg-white rounded shadow-sm">
-                <QrCode className="w-14 h-14 text-gray-900" />
+                <QRCodeSVG
+                  value={data.employeeId || "N/A"}
+                  size={56}
+                  bgColor="#ffffff"
+                  fgColor="#111827"
+                />
              </div>
           </div>
 
@@ -105,8 +111,13 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
               {data.department || '마케팅본부'}
             </p>
           </div>
-          <div className="border-2 border-gray-800 p-1">
-            <QrCode className="w-20 h-20 text-gray-900" />
+          <div className="border-2 border-gray-800 p-1 bg-white">
+            <QRCodeSVG
+              value={data.employeeId || "N/A"}
+              size={80}
+              bgColor="#ffffff"
+              fgColor="#111827"
+            />
           </div>
         </div>
 

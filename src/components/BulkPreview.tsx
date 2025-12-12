@@ -1,5 +1,8 @@
-import React from "react";
-import { Printer, ArrowLeft } from "lucide-react";
+import React, { useState } from "react";
+import { ArrowLeft, Download, Image as ImageIcon } from "lucide-react";
+import html2canvas from "html2canvas-pro";
+import { jsPDF } from "jspdf";
+import { toast } from "sonner";
 import { IdCardData } from "../types/id-card";
 import { IdCardPreview } from "./IdCardPreview";
 import { Button } from "./ui/button";
@@ -10,8 +13,69 @@ interface BulkPreviewProps {
 }
 
 export const BulkPreview: React.FC<BulkPreviewProps> = ({ data, onBack }) => {
-  const handlePrint = () => {
-    window.print();
+  const [isSavingImages, setIsSavingImages] = useState(false);
+
+  const handleDownloadBulkImages = async () => {
+    if (!window.electronAPI?.saveImagesBatch) {
+      toast.error("Electron 환경에서만 폴더 선택 저장을 지원합니다.");
+      return;
+    }
+
+    setIsSavingImages(true);
+    const items: { dataUrl: string; fileName: string }[] = [];
+
+    try {
+      for (let index = 0; index < data.length; index += 1) {
+        const element = document.getElementById(`card-container-${index}`);
+        if (!element) continue;
+
+        const canvas = await html2canvas(element, {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: "#ffffff",
+          logging: false,
+        });
+
+      const image = canvas.toDataURL("image/jpeg", 1.0);
+        const safeName = (data[index].name || "").trim() || `card-${index + 1}`;
+        const safeId = (data[index].employeeId || "").trim() || `id-${index + 1}`;
+        const fileName = `${safeName}_${safeId}.jpg`;
+
+        items.push({ dataUrl: image, fileName });
+      }
+
+      if (items.length === 0) {
+        toast.error("저장할 카드를 찾지 못했습니다.");
+        return;
+      }
+
+      await window.electronAPI.saveImagesBatch(items);
+      toast.success("선택한 폴더에 JPG가 저장되었습니다.");
+    } finally {
+      setIsSavingImages(false);
+    }
+  };
+
+  const handleDownloadBulkPdf = async () => {
+    const element = document.getElementById("bulk-grid");
+    if (!element) return;
+
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#ffffff",
+      logging: false,
+    });
+
+    const imgData = canvas.toDataURL("image/png");
+    const pdf = new jsPDF({
+      orientation: canvas.width >= canvas.height ? "landscape" : "portrait",
+      unit: "px",
+      format: [canvas.width, canvas.height],
+    });
+
+    pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
+    pdf.save("bulk-id-cards.pdf");
   };
 
   return (
@@ -26,13 +90,33 @@ export const BulkPreview: React.FC<BulkPreviewProps> = ({ data, onBack }) => {
             총 {data.length}개의 ID 카드 생성됨
           </h2>
         </div>
-        <Button onClick={handlePrint}>
-          <Printer className="w-4 h-4 mr-2" />
-          일괄 인쇄
-        </Button>
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            onClick={handleDownloadBulkImages}
+            size="sm"
+            className="gap-2"
+            disabled={isSavingImages}
+          >
+            {isSavingImages ? (
+              <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+            ) : (
+              <ImageIcon className="w-4 h-4" />
+            )}
+            JPG 일괄 저장
+          </Button>
+          <Button onClick={handleDownloadBulkPdf} size="sm" className="gap-2" disabled={isSavingImages}>
+            <Download className="w-4 h-4" />
+            PDF 저장
+          </Button>
+        </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8 print:block print:space-y-0">
+      <div
+        id="bulk-grid"
+        className="grid grid-cols-1 md:grid-cols-2 gap-8 justify-items-center print:block print:space-y-0 relative"
+        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(450px, 1fr))" }}
+      >
         {data.map((item, index) => (
           <div
             key={index}
