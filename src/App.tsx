@@ -5,7 +5,6 @@ import {
   CreditCard,
   Users,
   User,
-  X,
   Image as ImageIcon,
 } from "lucide-react";
 import { Button } from "./components/ui/button";
@@ -30,6 +29,7 @@ import { IdCardForm } from "./components/IdCardForm";
 import { BulkUpload } from "./components/BulkUpload";
 import { BulkPreview } from "./components/BulkPreview";
 import { Toaster } from "./components/ui/sonner";
+import { LogoIcon } from "./components/LogoIcon";
 
 const App: React.FC = () => {
   // Single Mode State
@@ -177,9 +177,7 @@ const App: React.FC = () => {
           className={`flex flex-col items-center text-center gap-3 mb-8 pb-6 border-b border-gray-200 ${isBulkPreviewMode ? "no-print" : ""}`}
         >
           <div className="flex items-center gap-3">
-            <div className="p-3 bg-blue-600 rounded-lg shadow-md">
-              <CreditCard className="w-8 h-8 text-white" />
-            </div>
+            <LogoIcon className="w-14 h-14" />
             <div>
               <h1 className="text-2xl font-bold text-gray-900 tracking-tight">
                 ID Card Generator

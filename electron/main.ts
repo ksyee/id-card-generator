@@ -11,10 +11,18 @@ const __dirname = path.dirname(__filename);
 const isDev = process.env.NODE_ENV === 'development';
 let mainWindow: BrowserWindow | null = null;
 
+const getIconPath = () => {
+  const basePath = app.isPackaged
+    ? path.join(process.resourcesPath, 'dist')
+    : path.join(process.cwd(), 'public');
+  return path.join(basePath, 'logo.png');
+};
+
 function createWindow() {
   mainWindow = new BrowserWindow({
     width: 1400,
     height: 900,
+    icon: getIconPath(),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       contextIsolation: true,
