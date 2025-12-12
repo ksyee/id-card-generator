@@ -126,13 +126,13 @@ const App: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans">
+    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans min-w-[520px]">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <header
-          className={`flex flex-col md:flex-row items-center justify-between mb-8 pb-6 border-b border-gray-200 ${isBulkPreviewMode ? "no-print" : ""}`}
+          className={`flex flex-col items-center text-center gap-3 mb-8 pb-6 border-b border-gray-200 ${isBulkPreviewMode ? "no-print" : ""}`}
         >
-          <div className="flex items-center gap-3 mb-4 md:mb-0">
+          <div className="flex items-center gap-3">
             <div className="p-3 bg-blue-600 rounded-lg shadow-md">
               <CreditCard className="w-8 h-8 text-white" />
             </div>
