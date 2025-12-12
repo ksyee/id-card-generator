@@ -14,6 +14,7 @@ interface IdCardFormProps {
 
 export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const layout = data.layout || 'landscape';
 
   const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -47,19 +48,19 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
         <div className="space-y-3">
           <Label>디자인 타입</Label>
           <RadioGroup 
-            value={data.layout || 'landscape'} 
+            value={layout} 
             onValueChange={(val) => onChange('layout', val)}
             className="flex gap-4"
           >
             <div
-              className={`flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full transition-all ${data.layout === 'landscape' ? 'border-primary ring-2 ring-primary/30 bg-slate-50' : ''}`}
+              className={`flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full transition-all ${layout === 'landscape' ? 'border-primary ring-2 ring-primary/30 bg-slate-50' : ''}`}
               onClick={() => onChange('layout', 'landscape')}
             >
               <RadioGroupItem value="landscape" id="landscape" />
               <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 카드</Label>
             </div>
             <div
-              className={`flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full transition-all ${data.layout === 'portrait' ? 'border-primary ring-2 ring-primary/30 bg-slate-50' : ''}`}
+              className={`flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full transition-all ${layout === 'portrait' ? 'border-primary ring-2 ring-primary/30 bg-slate-50' : ''}`}
               onClick={() => onChange('layout', 'portrait')}
             >
               <RadioGroupItem value="portrait" id="portrait" />
