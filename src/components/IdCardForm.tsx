@@ -56,14 +56,14 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
               onClick={() => onChange('layout', 'landscape')}
             >
               <RadioGroupItem value="landscape" id="landscape" />
-              <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 (Landscape)</Label>
+              <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 카드</Label>
             </div>
             <div
               className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
               onClick={() => onChange('layout', 'portrait')}
             >
               <RadioGroupItem value="portrait" id="portrait" />
-              <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 (Portrait)</Label>
+              <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 카드</Label>
             </div>
           </RadioGroup>
         </div>
@@ -118,7 +118,7 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
             <Label htmlFor="name">성명</Label>
             <Input 
               id="name" 
-              placeholder="홍길동" 
+              placeholder="김둘리" 
               value={data.name} 
               onChange={(e) => onChange('name', e.target.value)} 
             />
@@ -128,7 +128,7 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
             <Label htmlFor="department">소속</Label>
             <Input 
               id="department" 
-              placeholder="예: 마케팅본부" 
+              placeholder="예: 생산팀" 
               value={data.department} 
               onChange={(e) => onChange('department', e.target.value)} 
             />
@@ -138,7 +138,7 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
             <Label htmlFor="employeeId">사원번호</Label>
             <Input 
               id="employeeId" 
-              placeholder="2024001" 
+              placeholder="1002024010101" 
               value={data.employeeId} 
               onChange={(e) => onChange('employeeId', e.target.value)} 
             />

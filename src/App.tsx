@@ -89,11 +89,14 @@ const App: React.FC = () => {
       });
 
       const image = canvas.toDataURL("image/jpeg", 1.0);
+      const safeName = (formData.name || "").trim() || "preview";
+      const safeId = (formData.employeeId || "").trim() || "id";
+      const baseFileName = `${safeName}_${safeId}`;
 
       if (window.electronAPI) {
         const savedPath = await window.electronAPI.saveImage(
           image,
-          `id-card-${formData.name || "preview"}.jpg`
+          `${baseFileName}.jpg`
         );
         if (savedPath) {
           toast.success("JPG 이미지가 저장되었습니다.");
@@ -101,7 +104,7 @@ const App: React.FC = () => {
       } else {
         const link = document.createElement("a");
         link.href = image;
-        link.download = `id-card-${formData.name || "preview"}.jpg`;
+        link.download = `${baseFileName}.jpg`;
         link.click();
         toast.success("JPG 이미지가 저장되었습니다.");
       }
@@ -135,24 +138,28 @@ const App: React.FC = () => {
 
       pdf.addImage(imgData, "PNG", 0, 0, canvas.width, canvas.height);
 
-      const pdfFileName = `id-card-${formData.name || "preview"}.pdf`;
+      const safeName = (formData.name || "").trim() || "preview";
+      const safeId = (formData.employeeId || "").trim() || "id";
+      const pdfFileName = `${safeName}_${safeId}.pdf`;
+
+      const pdfData = pdf.output("datauristring");
 
       if (window.electronAPI?.savePdf) {
-        const pdfData = pdf.output("datauristring");
         const savedPath = await window.electronAPI.savePdf(pdfData, pdfFileName);
         if (savedPath) {
           toast.success("PDF가 저장되었습니다.");
+          return;
         }
-      } else {
-        const pdfBlob = pdf.output("blob");
-        const url = URL.createObjectURL(pdfBlob);
-        const link = document.createElement("a");
-        link.href = url;
-        link.download = pdfFileName;
-        link.click();
-        URL.revokeObjectURL(url);
-        toast.success("PDF가 저장되었습니다.");
       }
+
+      const pdfBlob = pdf.output("blob");
+      const url = URL.createObjectURL(pdfBlob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = pdfFileName;
+      link.click();
+      URL.revokeObjectURL(url);
+      toast.success("PDF가 저장되었습니다.");
     } catch (error) {
       console.error("PDF 저장 실패:", error);
       toast.error("PDF 저장 중 오류가 발생했습니다.");

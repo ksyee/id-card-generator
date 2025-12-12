@@ -102,6 +102,20 @@ ipcMain.handle('save-images-batch', async (event, items: { dataUrl: string; file
   return targetDir;
 });
 
+// PDF 저장 핸들러 (dataUrl -> 파일)
+ipcMain.handle('save-pdf', async (event, dataUrl: string, fileName: string) => {
+  const { filePath } = await dialog.showSaveDialog({
+    defaultPath: fileName,
+    filters: [{ name: 'PDF Files', extensions: ['pdf'] }],
+  });
+  if (!filePath) return null;
+
+  const base64Data = dataUrl.replace(/^data:application\/pdf;base64,/, '');
+  const buffer = Buffer.from(base64Data, 'base64');
+  await fs.writeFile(filePath, buffer);
+  return filePath;
+});
+
 // Excel 파일 열기
 ipcMain.handle('open-excel-file', async () => {
   const { filePaths } = await dialog.showOpenDialog({

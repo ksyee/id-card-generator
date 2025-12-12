@@ -105,10 +105,10 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
         <div className="flex justify-between items-start mb-6">
           <div>
             <h2 className="text-3xl font-bold text-gray-900 mb-2">
-              {data.name || '홍길동'}
+              {data.name || '김둘리'}
             </h2>
             <p className="text-lg font-bold text-gray-600">
-              {data.department || '마케팅본부'}
+              {data.department || '생산팀'}
             </p>
           </div>
           <div className="border-2 border-gray-800 p-1 bg-white">

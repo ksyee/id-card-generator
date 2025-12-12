@@ -14,6 +14,7 @@ export interface ElectronAPI {
   printToPDF: (options: PrintOptions) => Promise<void>;
   saveImage: (dataUrl: string, fileName: string) => Promise<string>;
   saveImagesBatch: (items: SaveImageItem[]) => Promise<string | null>;
+   savePdf: (dataUrl: string, fileName: string) => Promise<string | null>;
   openExcelFile: () => Promise<any>;
   saveExcel: (data: Uint8Array, fileName: string) => Promise<string>;
 }
