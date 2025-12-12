@@ -1,8 +1,8 @@
 import React from "react";
 import { User } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
-import logoLandscape from "../assets/25c2991e8fa93b3f186d21c2cc4dd073b25f3b55.png";
-import logoPortrait from "../assets/aeebdbc01e5e7c228061d6c6b176e0ac85212887.png";
+import logoLandscape from "../assets/KR_Logo.png";
+import logoPortrait from "../assets/KR_Loto_notext.png";
 import { IdCardData } from "../types/id-card";
 
 interface IdCardPreviewProps {

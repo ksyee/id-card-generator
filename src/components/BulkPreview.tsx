@@ -37,8 +37,8 @@ export const BulkPreview: React.FC<BulkPreviewProps> = ({ data, onBack }) => {
         });
 
       const image = canvas.toDataURL("image/jpeg", 1.0);
-        const safeName = (data[index].name || "").trim() || `card-${index + 1}`;
-        const safeId = (data[index].employeeId || "").trim() || `id-${index + 1}`;
+        const safeName = String(data[index].name || "").trim() || `card-${index + 1}`;
+        const safeId = String(data[index].employeeId || "").trim() || `id-${index + 1}`;
         const fileName = `${safeName}_${safeId}.jpg`;
 
         items.push({ dataUrl: image, fileName });
@@ -49,8 +49,15 @@ export const BulkPreview: React.FC<BulkPreviewProps> = ({ data, onBack }) => {
         return;
       }
 
-      await window.electronAPI.saveImagesBatch(items);
-      toast.success("선택한 폴더에 JPG가 저장되었습니다.");
+      const savedDir = await window.electronAPI.saveImagesBatch(items);
+      if (savedDir) {
+        toast.success("선택한 폴더에 JPG가 저장되었습니다.");
+      } else {
+        toast.info("저장이 취소되었습니다.");
+      }
+    } catch (error) {
+      console.error("JPG 일괄 저장 실패:", error);
+      toast.error("JPG 저장 중 오류가 발생했습니다.");
     } finally {
       setIsSavingImages(false);
     }

@@ -1,7 +1,7 @@
 
   # ID Card Generator UI
 
-  This is a code bundle for ID Card Generator UI. The original project is available at https://www.figma.com/design/Mk0GXTJT3kHKafuZPblOMt/ID-Card-Generator-UI.
+  This is a code bundle for ID Card Generator. The original project is available at https://www.figma.com/design/Mk0GXTJT3kHKafuZPblOMt/ID-Card-Generator.
 
   ## Running the code
 

@@ -1,5 +1,6 @@
 import React, { useRef, useState } from "react";
-import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2 } from "lucide-react";
+import JSZip from "jszip";
+import { Upload, FileSpreadsheet, Download, AlertCircle, CheckCircle2, Images } from "lucide-react";
 import * as XLSX from "xlsx";
 import { toast } from "sonner";
 import { CardLayout, IdCardData } from "../types/id-card";
@@ -17,14 +18,79 @@ interface BulkUploadProps {
 
 export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const zipInputRef = useRef<HTMLInputElement>(null);
   const [previewData, setPreviewData] = useState<IdCardData[]>([]);
   const [fileName, setFileName] = useState<string | null>(null);
   const [selectedLayout, setSelectedLayout] = useState<'landscape' | 'portrait'>('landscape');
+  const [isZipLoading, setIsZipLoading] = useState(false);
 
   const handleLayoutChange = (val: CardLayout) => {
     setSelectedLayout(val);
     if (previewData.length > 0) {
       setPreviewData(prev => prev.map(item => ({ ...item, layout: val })));
+    }
+  };
+
+  const normalizeKey = (value: string | null | undefined) =>
+    String(value ?? "").trim().toLowerCase();
+
+  const handleZipUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (previewData.length === 0) {
+      toast.error("먼저 엑셀 데이터를 불러와 주세요.");
+      e.target.value = "";
+      return;
+    }
+
+    setIsZipLoading(true);
+    try {
+      const arrayBuffer = await file.arrayBuffer();
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const items: { key: string; dataUrl: string }[] = [];
+
+      for (const fileName of Object.keys(zip.files)) {
+        const entry = zip.files[fileName];
+        if (entry.dir) continue;
+        const ext = fileName.split(".").pop()?.toLowerCase();
+        if (!ext || !["jpg", "jpeg", "png", "webp"].includes(ext)) continue;
+
+        const baseName = fileName.split("/").pop() || fileName;
+        const key = normalizeKey(baseName.replace(/\.[^.]+$/, ""));
+        const base64 = await entry.async("base64");
+        const mime = ext === "jpg" ? "jpeg" : ext;
+        const dataUrl = `data:image/${mime};base64,${base64}`;
+        items.push({ key, dataUrl });
+      }
+
+      if (items.length === 0) {
+        toast.error("ZIP에서 이미지 파일을 찾지 못했습니다.");
+        return;
+      }
+
+      const imageMap = new Map<string, string>();
+      items.forEach(({ key, dataUrl }) => imageMap.set(key, dataUrl));
+
+      let matched = 0;
+      setPreviewData(prev =>
+        prev.map(item => {
+          const match = imageMap.get(normalizeKey(item.employeeId));
+          if (match) {
+            matched += 1;
+            return { ...item, photoUrl: match };
+          }
+          return item;
+        }),
+      );
+
+      toast.success(`사진이 매칭되었습니다. (${matched}/${previewData.length})`);
+    } catch (error) {
+      console.error("ZIP 처리 실패:", error);
+      toast.error("ZIP 파일을 처리하는 중 오류가 발생했습니다.");
+    } finally {
+      setIsZipLoading(false);
+      e.target.value = "";
     }
   };
 
@@ -68,15 +134,26 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
         const data = XLSX.utils.sheet_to_json(ws) as any[];
 
         // Map excel data to IdCardData structure
-        const mappedData: IdCardData[] = data.map((row) => ({
-          name: row['성명'] || row['Name'] || '',
-          department: row['소속'] || row['Department'] || '',
-          employeeId: row['사원번호'] || row['ID'] || '',
-          dob: row['생년월일'] || row['DOB'] || '',
-          contact: row['연락처'] || row['Contact'] || '',
-          photoUrl: null, // Excel upload doesn't support images easily
-          layout: selectedLayout
-        })).filter(item => item.name); // Filter empty rows
+        const mappedData: IdCardData[] = data.map((row) => {
+          const photoUrl =
+            row['사진URL'] ||
+            row['사진'] ||
+            row['Photo'] ||
+            row['PhotoURL'] ||
+            row['Image'] ||
+            row['ImageURL'] ||
+            null;
+
+          return {
+            name: row['성명'] || row['Name'] || '',
+            department: row['소속'] || row['Department'] || '',
+            employeeId: row['사원번호'] || row['ID'] || '',
+            dob: row['생년월일'] || row['DOB'] || '',
+            contact: row['연락처'] || row['Contact'] || '',
+            photoUrl: photoUrl || null, // 지원 컬럼에 이미지 URL이 있으면 사용
+            layout: selectedLayout
+          };
+        }).filter(item => item.name); // Filter empty rows
 
         if (mappedData.length === 0) {
           toast.error("유효한 데이터가 없습니다.");
@@ -175,9 +252,43 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
             <AlertTitle className="text-blue-800">안내사항</AlertTitle>
             <AlertDescription className="text-blue-700">
               엑셀 업로드 시 <strong>성명, 소속, 사원번호, 생년월일, 연락처</strong> 컬럼이 필요합니다. 
-              사진은 기본 이미지로 설정됩니다.
+              사진을 사용하려면 <strong>사진URL</strong> (또는 PhotoURL/ImageURL) 컬럼에 외부 이미지 주소를 넣어주세요.
             </AlertDescription>
           </Alert>
+
+          <div className="pt-4 border-t space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="space-y-1">
+                <Label>사진 ZIP 업로드 (사원번호=파일명)</Label>
+                <p className="text-sm text-muted-foreground">
+                  먼저 엑셀을 불러온 뒤, 사원번호와 동일한 파일명을 가진 이미지(zip)를 올려주세요.
+                </p>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  ref={zipInputRef}
+                  type="file"
+                  accept=".zip"
+                  className="hidden"
+                  onChange={handleZipUpload}
+                />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="gap-2"
+                  onClick={() => zipInputRef.current?.click()}
+                  disabled={isZipLoading}
+                >
+                  {isZipLoading ? (
+                    <span className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  ) : (
+                    <Images className="w-4 h-4" />
+                  )}
+                  사진 ZIP 업로드
+                </Button>
+              </div>
+            </div>
+          </div>
         </CardContent>
       </Card>
 
