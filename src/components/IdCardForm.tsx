@@ -1,20 +1,11 @@
-import React, { useRef } from 'react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from './ui/card';
-import { Input } from './ui/input';
-import { Label } from './ui/label';
-import { Button } from './ui/button';
-import { Upload, Trash2 } from 'lucide-react';
-import { RadioGroup, RadioGroupItem } from './ui/radio-group';
-
-interface IdCardData {
-  name: string;
-  department: string;
-  employeeId: string;
-  dob: string;
-  contact: string;
-  photoUrl: string | null;
-  layout?: 'landscape' | 'portrait';
-}
+import React, { useRef } from "react";
+import { Upload, Trash2 } from "lucide-react";
+import { IdCardData } from "../types/id-card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import { Input } from "./ui/input";
+import { Label } from "./ui/label";
+import { Button } from "./ui/button";
+import { RadioGroup, RadioGroupItem } from "./ui/radio-group";
 
 interface IdCardFormProps {
   data: IdCardData;
@@ -56,15 +47,21 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
         <div className="space-y-3">
           <Label>디자인 타입</Label>
           <RadioGroup 
-            defaultValue={data.layout || 'landscape'} 
+            value={data.layout || 'landscape'} 
             onValueChange={(val) => onChange('layout', val)}
             className="flex gap-4"
           >
-            <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full">
+            <div
+              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
+              onClick={() => onChange('layout', 'landscape')}
+            >
               <RadioGroupItem value="landscape" id="landscape" />
               <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 (Landscape)</Label>
             </div>
-            <div className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full">
+            <div
+              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
+              onClick={() => onChange('layout', 'portrait')}
+            >
               <RadioGroupItem value="portrait" id="portrait" />
               <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 (Portrait)</Label>
             </div>

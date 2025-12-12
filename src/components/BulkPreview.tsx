@@ -1,8 +1,8 @@
-import React from 'react';
-import { IdCardData } from './BulkUpload';
-import { IdCardPreview } from './IdCardPreview';
-import { Button } from './ui/button';
-import { Printer, ArrowLeft } from 'lucide-react';
+import React from "react";
+import { Printer, ArrowLeft } from "lucide-react";
+import { IdCardData } from "../types/id-card";
+import { IdCardPreview } from "./IdCardPreview";
+import { Button } from "./ui/button";
 
 interface BulkPreviewProps {
   data: IdCardData[];
@@ -34,9 +34,12 @@ export const BulkPreview: React.FC<BulkPreviewProps> = ({ data, onBack }) => {
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8 print:block print:space-y-0">
         {data.map((item, index) => (
-          <div key={index} className="flex justify-center print:inline-block print:w-[50%] print:float-left print:mb-4 print:break-inside-avoid">
+          <div
+            key={index}
+            className="flex justify-center print:inline-block print:w-[50%] print:float-left print:mb-4 print:break-inside-avoid"
+          >
             <div className="scale-90 origin-top">
-              <IdCardPreview data={item} />
+              <IdCardPreview data={item} containerId={`card-container-${index}`} />
             </div>
           </div>
         ))}

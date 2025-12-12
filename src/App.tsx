@@ -1,13 +1,5 @@
 import React, { useState } from "react";
-import { IdCardPreview } from "./components/IdCardPreview";
-import { IdCardForm } from "./components/IdCardForm";
-import {
-  BulkUpload,
-  IdCardData,
-} from "./components/BulkUpload";
-import { BulkPreview } from "./components/BulkPreview";
-import { Toaster } from "./components/ui/sonner";
-import { toast } from "sonner@2.0.3";
+import { toast } from "sonner";
 import {
   Printer,
   Download,
@@ -32,6 +24,12 @@ import {
   DialogTitle,
 } from "./components/ui/dialog";
 import html2canvas from "html2canvas-pro";
+import { IdCardData } from "./types/id-card";
+import { IdCardPreview } from "./components/IdCardPreview";
+import { IdCardForm } from "./components/IdCardForm";
+import { BulkUpload } from "./components/BulkUpload";
+import { BulkPreview } from "./components/BulkPreview";
+import { Toaster } from "./components/ui/sonner";
 
 const App: React.FC = () => {
   // Single Mode State
@@ -75,8 +73,18 @@ const App: React.FC = () => {
     setIsPreviewOpen(true);
   };
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = async () => {
+    if (window.electronAPI) {
+      try {
+        await window.electronAPI.print();
+        toast.success('인쇄가 시작되었습니다.');
+      } catch (error) {
+        console.error('Print failed:', error);
+        toast.error('인쇄 중 오류가 발생했습니다.');
+      }
+    } else {
+      window.print();
+    }
   };
 
   const handleDownloadJpg = async () => {
@@ -95,11 +103,22 @@ const App: React.FC = () => {
       });
 
       const image = canvas.toDataURL("image/jpeg", 1.0);
-      const link = document.createElement("a");
-      link.href = image;
-      link.download = `id-card-${formData.name || "preview"}.jpg`;
-      link.click();
-      toast.success("JPG 이미지가 저장되었습니다.");
+
+      if (window.electronAPI) {
+        const savedPath = await window.electronAPI.saveImage(
+          image,
+          `id-card-${formData.name || "preview"}.jpg`
+        );
+        if (savedPath) {
+          toast.success("JPG 이미지가 저장되었습니다.");
+        }
+      } else {
+        const link = document.createElement("a");
+        link.href = image;
+        link.download = `id-card-${formData.name || "preview"}.jpg`;
+        link.click();
+        toast.success("JPG 이미지가 저장되었습니다.");
+      }
     } catch (error) {
       console.error("Image capture failed:", error);
       toast.error("이미지 저장 중 오류가 발생했습니다.");
@@ -197,7 +216,7 @@ const App: React.FC = () => {
             id="print-area-container"
           >
             <div id="print-area">
-              <IdCardPreview data={formData} />
+              <IdCardPreview data={formData} containerId="card-container" />
             </div>
           </div>
 

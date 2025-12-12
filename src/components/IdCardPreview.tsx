@@ -1,30 +1,28 @@
-import React from 'react';
-import { User, QrCode } from 'lucide-react';
+import React from "react";
+import { User, QrCode } from "lucide-react";
 import logoLandscape from "figma:asset/25c2991e8fa93b3f186d21c2cc4dd073b25f3b55.png";
 import logoPortrait from "figma:asset/aeebdbc01e5e7c228061d6c6b176e0ac85212887.png";
-
-interface IdCardData {
-  name: string;
-  department: string;
-  employeeId: string;
-  dob: string;
-  contact: string;
-  photoUrl: string | null;
-  layout?: 'landscape' | 'portrait';
-}
+import { IdCardData } from "../types/id-card";
 
 interface IdCardPreviewProps {
   data: IdCardData;
+  containerId?: string;
 }
 
-export const IdCardPreview: React.FC<IdCardPreviewProps> = ({ data }) => {
-  const layout = data.layout || 'landscape';
+export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
+  data,
+  containerId = "card-container",
+}) => {
+  const layout = data.layout || "landscape";
 
   if (layout === 'portrait') {
     return (
       <div className="flex flex-col items-center justify-center p-4">
         {/* Portrait Card Container */}
-        <div id="card-container" className="relative w-[320px] h-[500px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col items-center pt-10 pb-8 px-6 print:shadow-none print:border">
+        <div
+          id={containerId}
+          className="relative w-[320px] h-[500px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col items-center pt-10 pb-8 px-6 print:shadow-none print:border"
+        >
           
           {/* Logo - Adjusted size and margin */}
           <div className="mb-6 w-28">
@@ -92,7 +90,10 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({ data }) => {
   return (
     <div className="flex flex-col items-center justify-center p-4">
       {/* Landscape Card Container */}
-      <div id="card-container" className="relative w-[500px] h-[320px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col p-8 print:shadow-none print:border">
+      <div
+        id={containerId}
+        className="relative w-[500px] h-[320px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col p-8 print:shadow-none print:border"
+      >
         
         {/* Top Section */}
         <div className="flex justify-between items-start mb-6">
