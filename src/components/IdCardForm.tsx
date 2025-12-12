@@ -52,14 +52,14 @@ export const IdCardForm: React.FC<IdCardFormProps> = ({ data, onChange }) => {
             className="flex gap-4"
           >
             <div
-              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
+              className={`flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full transition-all ${data.layout === 'landscape' ? 'border-primary ring-2 ring-primary/30 bg-slate-50' : ''}`}
               onClick={() => onChange('layout', 'landscape')}
             >
               <RadioGroupItem value="landscape" id="landscape" />
               <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 카드</Label>
             </div>
             <div
-              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
+              className={`flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full transition-all ${data.layout === 'portrait' ? 'border-primary ring-2 ring-primary/30 bg-slate-50' : ''}`}
               onClick={() => onChange('layout', 'portrait')}
             >
               <RadioGroupItem value="portrait" id="portrait" />
