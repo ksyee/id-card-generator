@@ -186,19 +186,25 @@ export const BulkUpload: React.FC<BulkUploadProps> = ({ onDataLoaded }) => {
             onValueChange={(val) => handleLayoutChange(val as CardLayout)}
             className="flex gap-4"
           >
-            <div
-              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
-              onClick={() => handleLayoutChange('landscape')}
-            >
-              <RadioGroupItem value="landscape" id="landscape" />
-              <Label htmlFor="landscape" className="cursor-pointer font-normal flex-1">가로형 카드</Label>
+            <div className="w-full">
+              <RadioGroupItem value="landscape" id="bulk-landscape" className="sr-only peer" />
+              <Label
+                htmlFor="bulk-landscape"
+                className="cursor-pointer font-normal flex items-center space-x-2 border rounded-lg p-4 w-full hover:bg-slate-50 peer-data-[state=checked]:border-blue-600 peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-blue-100"
+              >
+                <span className="h-3 w-3 rounded-full border border-muted-foreground flex-shrink-0 peer-data-[state=checked]:border-blue-600 peer-data-[state=checked]:bg-blue-600/10" />
+                <span className="flex-1">가로형 카드</span>
+              </Label>
             </div>
-            <div
-              className="flex items-center space-x-2 border rounded-lg p-3 cursor-pointer hover:bg-slate-50 w-full"
-              onClick={() => handleLayoutChange('portrait')}
-            >
-              <RadioGroupItem value="portrait" id="portrait" />
-              <Label htmlFor="portrait" className="cursor-pointer font-normal flex-1">세로형 카드</Label>
+            <div className="w-full">
+              <RadioGroupItem value="portrait" id="bulk-portrait" className="sr-only peer" />
+              <Label
+                htmlFor="bulk-portrait"
+                className="cursor-pointer font-normal flex items-center space-x-2 border rounded-lg p-4 w-full hover:bg-slate-50 peer-data-[state=checked]:border-blue-600 peer-data-[state=checked]:ring-2 peer-data-[state=checked]:ring-blue-100"
+              >
+                <span className="h-3 w-3 rounded-full border border-muted-foreground flex-shrink-0 peer-data-[state=checked]:border-blue-600 peer-data-[state=checked]:bg-blue-600/10" />
+                <span className="flex-1">세로형 카드</span>
+              </Label>
             </div>
           </RadioGroup>
           </div>
