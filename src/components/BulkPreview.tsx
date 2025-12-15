@@ -122,12 +122,15 @@ export const BulkPreview: React.FC<BulkPreviewProps> = ({ data, onBack }) => {
       <div
         id="bulk-grid"
         className="grid grid-cols-1 md:grid-cols-2 gap-8 justify-items-center print:block print:space-y-0 relative"
-        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(450px, 1fr))" }}
+        style={{ gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))" }}
       >
         {data.map((item, index) => (
           <div
             key={index}
             className="flex justify-center print:inline-block print:w-[50%] print:float-left print:mb-4 print:break-inside-avoid"
+            style={{
+              minWidth: item.layout === "portrait" ? "320px" : "480px",
+            }}
           >
             <div className="scale-90 origin-top">
               <IdCardPreview data={item} containerId={`card-container-${index}`} />

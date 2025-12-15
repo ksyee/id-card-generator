@@ -2,7 +2,7 @@ import React from "react";
 import { User } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import logoLandscape from "../assets/KR_Logo.png";
-import logoPortrait from "../assets/KR_Loto_notext.png";
+import logoPortrait from "../assets/KR_Logo.png";
 import { IdCardData } from "../types/id-card";
 
 interface IdCardPreviewProps {
@@ -25,10 +25,6 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
           className="relative w-[320px] h-[500px] bg-white shadow-xl overflow-hidden border border-gray-200 flex flex-col items-center pt-9 pb-8 px-6 print:shadow-none print:border"
         >
           
-          {/* Logo - Adjusted size and margin */}
-          <div className="mb-6 w-20">
-            <img src={logoPortrait} alt="Logo" className="w-full h-auto object-contain" />
-          </div>
 
           {/* Photo Circle - Adjusted size */}
           <div className="relative mb-6">
@@ -46,7 +42,7 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
           </div>
 
           {/* Details */}
-          <div className="w-full flex flex-col items-center space-y-2 mb-auto">
+          <div className="w-full flex flex-col items-center space-y-2">
              {/* Name/Dept */}
             {data.name && (
               <div className="text-center mb-5">
@@ -58,30 +54,35 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
             {/* Info Block - Left aligned with adjusted gap */}
             <div className="w-full pl-10 flex flex-col gap-2 text-sm font-semibold text-gray-700">
               <div className="flex gap-3">
-                <span className="w-16 text-left text-gray-400 font-medium shrink-0">사원번호</span>
+                <span className="w-16 text-left text-gray-600 font-medium shrink-0">사원번호</span>
                 <span className="tracking-wide">{data.employeeId || '2024001'}</span>
               </div>
               <div className="flex gap-3">
-                <span className="w-16 text-left text-gray-400 font-medium shrink-0">생년월일</span>
+                <span className="w-16 text-left text-gray-600 font-medium shrink-0">생년월일</span>
                 <span className="tracking-wide">{data.dob || '1990.01.01'}</span>
               </div>
               <div className="flex gap-3">
-                <span className="w-16 text-left text-gray-400 font-medium shrink-0">연락처</span>
+                <span className="w-16 text-left text-gray-600 font-medium shrink-0">연락처</span>
                 <span className="tracking-wide">{data.contact || '010-1234-5678'}</span>
               </div>
             </div>
           </div>
 
           {/* QR Code - Adjusted position */}
-          <div className="mt-4">
+          <div className="mt-6">
              <div className="border border-gray-200 p-1 bg-white rounded shadow-sm">
                 <QRCodeSVG
                   value={data.employeeId || "N/A"}
-                  size={56}
+                  size={64}
                   bgColor="#ffffff"
                   fgColor="#111827"
                 />
              </div>
+          </div>
+
+          {/* Logo - Adjusted size and margin */}
+          <div className="absolute bottom-4 w-48">
+            <img src={logoPortrait} alt="Logo" className="w-full h-auto object-contain" />
           </div>
 
         </div>
@@ -122,26 +123,26 @@ export const IdCardPreview: React.FC<IdCardPreviewProps> = ({
         </div>
 
         {/* Divider */}
-        <div className="w-full h-0.5 bg-red-100 mb-6"></div>
+        <div className="w-full h-0.5 bg-red-200 mb-6"></div>
 
         {/* Bottom Section */}
-        <div className="flex justify-between items-end mt-auto">
-          <div className="space-y-1.5 text-sm font-bold text-gray-800">
-            <div className="flex items-center gap-2">
-              <span className="text-gray-900 w-16 shrink-0">사원번호</span>
+        <div className="flex justify-between items-end">
+          <div className="space-y-1.5 text-base font-bold text-gray-800">
+            <div className="flex items-center gap-4">
+              <span className="text-gray-600 w-16 shrink-0">사원번호</span>
               <span className="text-left">{data.employeeId || '2024001'}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-gray-900 w-16 shrink-0">생년월일</span>
+            <div className="flex items-center gap-4">
+              <span className="text-gray-600 w-16 shrink-0">생년월일</span>
               <span className="text-left">{data.dob || '1990.01.01'}</span>
             </div>
-            <div className="flex items-center gap-2">
-              <span className="text-gray-900 w-16 shrink-0">연락처</span>
+            <div className="flex items-center gap-4">
+              <span className="text-gray-600 w-16 shrink-0">연락처</span>
               <span className="text-left">{data.contact || '010-1234-5678'}</span>
             </div>
           </div>
           
-          <div className="mb-1 w-44">
+          <div className="absolute bottom-4 right-6 w-48">
             <img src={logoLandscape} alt="Logo" className="w-full h-auto object-contain" />
           </div>
         </div>

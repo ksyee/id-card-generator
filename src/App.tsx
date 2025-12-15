@@ -46,6 +46,7 @@ const App: React.FC = () => {
   const [bulkData, setBulkData] = useState<IdCardData[]>([]);
   const [isBulkPreviewMode, setIsBulkPreviewMode] =
     useState(false);
+  const [activeTab, setActiveTab] = useState<"single" | "bulk">("single");
 
   // Single Preview Modal State
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
@@ -63,6 +64,7 @@ const App: React.FC = () => {
   const handleBulkDataLoaded = (data: IdCardData[]) => {
     setBulkData(data);
     setIsBulkPreviewMode(true);
+    setActiveTab("bulk");
   };
 
   const handleIssue = () => {
@@ -193,11 +195,15 @@ const App: React.FC = () => {
         {isBulkPreviewMode ? (
           <BulkPreview
             data={bulkData}
-            onBack={() => setIsBulkPreviewMode(false)}
+            onBack={() => {
+              setIsBulkPreviewMode(false);
+              setActiveTab("bulk");
+            }}
           />
         ) : (
           <Tabs
-            defaultValue="single"
+            value={activeTab}
+            onValueChange={(val) => setActiveTab(val as "single" | "bulk")}
             className="space-y-6 w-full max-w-2xl mx-auto"
           >
             <TabsList className="grid w-full grid-cols-2">
